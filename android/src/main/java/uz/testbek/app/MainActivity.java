@@ -25,6 +25,7 @@ public final class MainActivity extends Activity {
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
   web=new WebView(this);web.setBackgroundColor(Color.WHITE);setContentView(web,new ViewGroup.LayoutParams(-1,-1));
+  if(Build.VERSION.SDK_INT>=35)web.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets i=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());v.setPadding(i.left,i.top,i.right,i.bottom);return insets;});
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);
   s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);
   WebView.setWebContentsDebuggingEnabled(false);
@@ -63,9 +64,9 @@ public final class MainActivity extends Activity {
  void toast(String s){runOnUiThread(()->Toast.makeText(this,s,Toast.LENGTH_LONG).show());}
  boolean trusted(){String url=web.getUrl();return PAGE.equals(url);}
  class Bridge {
-  @JavascriptInterface public void checkUpdate(){runOnUiThread(()->{if(trusted())checkUpdate(true);});}
+  @JavascriptInterface public void checkUpdate(){runOnUiThread(()->{if(trusted())MainActivity.this.checkUpdate(true);});}
   @JavascriptInterface public boolean autoCheck(){return getPreferences(MODE_PRIVATE).getBoolean("auto",true);}
-  @JavascriptInterface public void setAutoCheck(boolean enabled){runOnUiThread(()->{if(trusted()){getPreferences(MODE_PRIVATE).edit().putBoolean("auto",enabled).apply();if(enabled)checkUpdate(false);}});}
+  @JavascriptInterface public void setAutoCheck(boolean enabled){runOnUiThread(()->{if(trusted()){getPreferences(MODE_PRIVATE).edit().putBoolean("auto",enabled).apply();if(enabled)MainActivity.this.checkUpdate(false);}});}
   @JavascriptInterface public void saveFile(String filename,String encoded){runOnUiThread(()->{
    if(!trusted()||encoded==null||encoded.length()>24*1024*1024||pendingSave!=null)return;
    try{pendingSave=android.util.Base64.decode(encoded,android.util.Base64.NO_WRAP);
@@ -91,7 +92,7 @@ public final class MainActivity extends Activity {
   }catch(Exception e){if(manual)toast("Yangilanish tekshirilmadi. Internetni tekshiring.");}finally{runOnUiThread(()->checking=false);}}).start();
  }
  boolean allowedDownload(String s){try{URI u=new URI(s);return "https".equals(u.getScheme())&&"github.com".equalsIgnoreCase(u.getHost())&&u.getUserInfo()==null&&u.getPath().startsWith("/Sanjarbek7364/testbek-minus/releases/download/android-v")&&u.getPath().endsWith("/Testbek.apk");}catch(Exception e){return false;}}
- HttpURLConnection connect(String str)throws Exception{URL u=new URL(str);if(!"https".equals(u.getProtocol()))throw new IOException("HTTPS required");HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setConnectTimeout(20000);c.setReadTimeout(30000);c.setFollowRedirects(true);c.setRequestProperty("Cache-Control","no-cache");if(c.getResponseCode()!=200){c.disconnect();throw new IOException("HTTP");}if(!"https".equals(c.getURL().getProtocol())){c.disconnect();throw new IOException("Redirect");}return c;}
+ HttpURLConnection connect(String str)throws Exception{URL u=new URL(str);if(!"https".equals(u.getProtocol()))throw new IOException("HTTPS required");HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setConnectTimeout(20000);c.setReadTimeout(30000);c.setInstanceFollowRedirects(true);c.setRequestProperty("Cache-Control","no-cache");if(c.getResponseCode()!=200){c.disconnect();throw new IOException("HTTP");}if(!"https".equals(c.getURL().getProtocol())){c.disconnect();throw new IOException("Redirect");}return c;}
  byte[] readUrl(String url,int limit)throws Exception{HttpURLConnection c=connect(url);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[8192];int n,total=0;while((n=in.read(buf))!=-1){total+=n;if(total>limit)throw new IOException("Size limit");out.write(buf,0,n);}return out.toByteArray();}finally{c.disconnect();}}
  String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(Locale.ROOT,"%02x",x&255));return s.toString();}
  File updateFile(){return new File(getCacheDir(),"testbek-update.apk");}
