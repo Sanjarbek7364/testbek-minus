@@ -75,7 +75,7 @@ void entry(void){
   if(!write_html())fail(L"Testbek ma'lumotlarini yozib bo'lmadi.");
   int res=CoInitializeEx(0,2);int shortcuts=0;
   if(res>=0){shortcuts=shortcut(0x10)+shortcut(0x02);CoUninitialize();}
-  MessageBoxW(0,shortcuts?L"Testbek 1.1 muvaffaqiyatli o'rnatildi. Testbek yorlig'i orqali qayta ochishingiz mumkin.":L"Testbek 1.1 o'rnatildi. Yorliq yaratilmadi; Testbek.exe fayli LocalAppData\\Testbek papkasida.",L"Testbek - Setup",0x40);
+  MessageBoxW(0,shortcuts?L"Testbek 1.2 muvaffaqiyatli o'rnatildi. Testbek yorlig'i orqali qayta ochishingiz mumkin.":L"Testbek 1.2 o'rnatildi. Yorliq yaratilmadi; Testbek.exe fayli LocalAppData\\Testbek papkasida.",L"Testbek - Setup",0x40);
  }else if(!fileexists(html)&&!write_html())fail(L"Testbek HTML faylini tiklab bo'lmadi.");
  open_app();ExitProcess(0);
 }
