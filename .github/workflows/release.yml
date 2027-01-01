@@ -1,0 +1,38 @@
+name: Testbek Windows Release
+on:
+  push:
+    branches: [main]
+    paths: ['Testbek_Setup.exe', 'update.json', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify manifest and binary
+        id: verify
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re
+          from pathlib import Path
+          data = json.loads(Path('update.json').read_text())
+          version = data['version']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version)
+          binary = Path('Testbek_Setup.exe').read_bytes()
+          assert binary[:2] == b'MZ'
+          assert hashlib.sha256(binary).hexdigest() == data['sha256']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('tag=v' + version + '\n')
+          PY
+      - name: Publish version if new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.verify.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; bump the version to publish a new release."
+          else
+            gh release create "$TAG" Testbek_Setup.exe --target "$GITHUB_SHA" --title "Testbek $TAG" --notes "Windows x64 installer. Unsigned; see README for limitations."
+          fi
