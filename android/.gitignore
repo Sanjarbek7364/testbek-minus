@@ -1,0 +1,6 @@
+out/
+generated-check.mjs
+src/main/assets/
+*.jks
+*.p12
+*.keystore

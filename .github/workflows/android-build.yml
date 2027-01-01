@@ -1,0 +1,36 @@
+name: Testbek Android Build
+on:
+  push:
+    branches: [main]
+    paths: ['android/src/**', 'android/build.sh', 'android/prepare_assets.py', 'index.html', '.github/workflows/android-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build unsigned APK
+        run: bash android/build.sh
+      - name: Prepare offline signing tools
+        run: |
+          mkdir -p android/out/signing
+          cp "${ANDROID_HOME}/build-tools/35.0.0/lib/apksigner.jar" android/out/signing/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Testbek-android-unsigned
+          path: |
+            android/out/Testbek-unsigned.apk
+            android/out/signing/apksigner.jar
+          retention-days: 7
