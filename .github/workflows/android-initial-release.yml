@@ -1,4 +1,4 @@
-name: Publish initial signed Android release
+name: Publish signed Android release
 on:
   push:
     branches: [main]
@@ -16,10 +16,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          EXPECTED=d94607a102f4e09d157d9be5650eabbcbcf7ec4a3f550693f09620a50ee833fd
+          VERSION=$(python3 -c 'import json; print(json.load(open("android/update.json"))["versionName"])')
+          EXPECTED=$(python3 -c 'import json; print(json.load(open("android/update.json"))["sha256"])')
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
           echo "$EXPECTED  Testbek.apk" | sha256sum -c -
-          if gh release view android-v1.2.0 >/dev/null 2>&1; then
+          TAG="android-v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Android release already exists."
             exit 0
           fi
-          gh release create android-v1.2.0 Testbek.apk --latest=false --target "$GITHUB_SHA" --title "Testbek Android 1.2.0" --notes "Signed Android APK with verified update checks. Android 7.0 and later."
+          gh release create "$TAG" Testbek.apk --latest=false --target "$GITHUB_SHA" --title "Testbek Minus Android $VERSION" --notes "Signed Android APK with verified update checks. Android 7.0 and later."
