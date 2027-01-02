@@ -1,7 +1,7 @@
 {
   "packageName": "uz.testbek.app",
-  "versionCode": 130,
-  "versionName": "1.3.0",
-  "sha256": "4d3cd0bdbbdd7c9e94d0adcedd266fd10696c6fae47a5eb843cf21c8b8fb8281",
-  "downloadUrl": "https://github.com/Sanjarbek7364/testbek-minus/releases/download/android-v1.3.0/Testbek.apk"
+  "versionCode": 140,
+  "versionName": "1.4.0",
+  "sha256": "d01b1bdf661c5e0df5b7cdb90b3d8a0a71802182953857abe8f11dcf677bf69f",
+  "downloadUrl": "https://github.com/Sanjarbek7364/testbek-minus/releases/download/android-v1.4.0/Testbek.apk"
 }
