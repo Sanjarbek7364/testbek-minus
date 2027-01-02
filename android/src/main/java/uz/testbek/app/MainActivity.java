@@ -53,7 +53,7 @@ public final class MainActivity extends Activity {
    @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams p){
     if(picker!=null)picker.onReceiveValue(null);picker=callback;
     Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("*/*");
-    i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","text/plain","application/json"});
+    i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel","text/plain","application/json"});
     try{startActivityForResult(i,PICK);return true;}catch(Exception e){picker.onReceiveValue(null);picker=null;return false;}
    }
   });
