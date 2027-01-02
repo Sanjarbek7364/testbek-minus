@@ -15,7 +15,7 @@ html=html.replace("document.addEventListener('input',e=>{if(view!=='edit')return
 m=re.search(r'function download\(name,content,type\)\{[^\n]+\}',html)
 assert m, 'Download function not found'
 html=html[:m.start()]+'''function download(name,content,type){try{let bytes=new TextEncoder().encode(content),s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));TestbekAndroid.saveFile(name,btoa(s))}catch(e){toast('Faylni saqlashda xato.')}}'''+html[m.end():]
-html=html.replace('Versiya 1.3 · Windows','Versiya '+version+' · Android').replace('Windows uchun mustaqil nashr','Android uchun mustaqil nashr')
+html=html.replace('Versiya 1.4 · Windows','Versiya '+version+' · Android').replace('Windows uchun mustaqil nashr','Android uchun mustaqil nashr')
 assets=root/'android'/'src'/'main'/'assets';assets.mkdir(parents=True,exist_ok=True)
 (assets/'index.html').write_text(html)
 script=re.search(r'<script type="module">(.*?)</script>',html,re.S).group(1)
